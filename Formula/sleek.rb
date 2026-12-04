@@ -1,30 +1,30 @@
 class Sleek < Formula
   desc "Shared repository workflows for coding agents"
   homepage "https://github.com/hubtwork/Sleek"
-  version "0.3.0"
+  version "0.4.0"
   license "MIT"
 
   on_macos do
     on_arm do
-      url "https://github.com/hubtwork/Sleek/releases/download/v0.3.0/sleek-v0.3.0-aarch64-apple-darwin.tar.gz"
-      sha256 "a12495f1a510a44279b1111b5f0ba44ed3cf4c6b8fb38d7d08db862aae727f6e"
+      url "https://github.com/hubtwork/Sleek/releases/download/v0.4.0/sleek-v0.4.0-aarch64-apple-darwin.tar.gz"
+      sha256 "d0b0f4271ab3cf56eaf1272baf3d2d6225dc3fc8ee9c46db639f3e640cce91d8"
     end
 
     on_intel do
-      url "https://github.com/hubtwork/Sleek/releases/download/v0.3.0/sleek-v0.3.0-x86_64-apple-darwin.tar.gz"
-      sha256 "0d4894ce8587084b35c2bdd99c320e5d9cc27de59644cbfab6f3e247ca88c2b8"
+      url "https://github.com/hubtwork/Sleek/releases/download/v0.4.0/sleek-v0.4.0-x86_64-apple-darwin.tar.gz"
+      sha256 "2de00aa57d6500017f26b93e2bfdec7b052bca0a13777230befe2e6a100d9f60"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/hubtwork/Sleek/releases/download/v0.3.0/sleek-v0.3.0-aarch64-unknown-linux-gnu.tar.gz"
-      sha256 "f5e2bfa1ecf5bc06be24d3df9446e7a639b1a8a5bed9b747483194c322ab1da9"
+      url "https://github.com/hubtwork/Sleek/releases/download/v0.4.0/sleek-v0.4.0-aarch64-unknown-linux-gnu.tar.gz"
+      sha256 "f4d9b183ef581807523c9f4dba18e55df8fc1ee78a3cf650a5db11569c164592"
     end
 
     on_intel do
-      url "https://github.com/hubtwork/Sleek/releases/download/v0.3.0/sleek-v0.3.0-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "4818be3d504cde2d8e12548a5f02cbe69d757bc3bcdfdba706ee3fbc7282ff71"
+      url "https://github.com/hubtwork/Sleek/releases/download/v0.4.0/sleek-v0.4.0-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "c8a0b987b96c0e3e1e7705587792cd0cfd2a272ee110824176df77f986eb795b"
     end
   end
 
