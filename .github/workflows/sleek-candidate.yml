@@ -1,0 +1,80 @@
+name: Sleek candidate
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release-contract:
+    name: Verify Sleek release contract
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.contract.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Check version, formula, and archive digests against the published release
+        id: contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(python3 -B scripts/verify_sleek_release.py version Formula/sleek.rb)"
+          root="https://github.com/hubtwork/Sleek/releases/download/v$version"
+          curl --fail --silent --show-error --location --retry 2 --max-time 90 "$root/sleek.rb" --output "$RUNNER_TEMP/sleek.rb"
+          curl --fail --silent --show-error --location --retry 2 --max-time 90 "$root/SHA256SUMS" --output "$RUNNER_TEMP/SHA256SUMS"
+          python3 -B scripts/verify_sleek_release.py verify Formula/sleek.rb \
+            "$RUNNER_TEMP/sleek.rb" "$RUNNER_TEMP/SHA256SUMS"
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+
+  install:
+    name: Brew install candidate (${{ matrix.runner }})
+    needs: release-contract
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel, ubuntu-24.04]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    env:
+      EXPECTED_VERSION: ${{ needs.release-contract.outputs.version }}
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Install and test the candidate, not the formula on the public tap
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          fi
+          tap=local-ci/sleek-candidate
+          brew tap-new --no-git "$tap"
+          tap_dir="$(brew --repository "$tap")"
+          mkdir -p "$tap_dir/Formula"
+          cp Formula/sleek.rb "$tap_dir/Formula/sleek.rb"
+          cmp Formula/sleek.rb "$tap_dir/Formula/sleek.rb"
+          formula="$tap/sleek"
+          brew install "$formula"
+          brew test "$formula"
+          binary="$(brew --prefix "$formula")/bin/sleek"
+          [[ "$("$binary" --version)" == "sleek $EXPECTED_VERSION" ]]
+
+  tap-gate:
+    name: Sleek tap gate
+    runs-on: ubuntu-24.04
+    if: ${{ always() }}
+    needs: [release-contract, install]
+    permissions: {}
+    steps:
+      - name: Require the release contract and every installation
+        env:
+          CONTRACT: ${{ needs.release-contract.result }}
+          INSTALL: ${{ needs.install.result }}
+        run: test "$CONTRACT" = success && test "$INSTALL" = success
